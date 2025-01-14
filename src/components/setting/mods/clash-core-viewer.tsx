@@ -1,7 +1,4 @@
-import {
-  RestartAltRounded,
-  SwitchAccessShortcutRounded,
-} from '@mui/icons-material'
+import { RestartAltRounded } from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -20,7 +17,7 @@ import { closeAllConnections } from 'tauri-plugin-mihomo-api'
 import { BaseDialog, DialogRef } from '@/components/base'
 import { useClash, useClashInfo } from '@/hooks/use-clash'
 import { useVerge } from '@/hooks/use-verge'
-import { changeClashCore, restartCore, upgradeClashCore } from '@/services/cmds'
+import { changeClashCore, restartCore } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 
@@ -42,7 +39,6 @@ export function ClashCoreViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const { invalidateClashConfig } = useClashInfo()
 
   const [open, setOpen] = useState(false)
-  const [upgrading, setUpgrading] = useState(false)
   const [restarting, setRestarting] = useState(false)
   const [changingCore, setChangingCore] = useState<string | null>(null)
 
@@ -101,26 +97,6 @@ export function ClashCoreViewer({ ref }: { ref?: Ref<DialogRef> }) {
     }
   })
 
-  const onUpgrade = useLockFn(async () => {
-    try {
-      setUpgrading(true)
-      await mutate(() => upgradeClashCore(), {
-        id: 'upgrade-clash-core',
-        onFulfilled: (report) => {
-          showNotice.success(
-            report.upgraded
-              ? t('settings.feedback.notifications.clash.versionUpdated')
-              : t('settings.feedback.notifications.clash.alreadyLatestVersion'),
-          )
-        },
-      })
-    } catch {
-      // the funnel already notified
-    } finally {
-      setUpgrading(false)
-    }
-  })
-
   return (
     <BaseDialog
       open={open}
@@ -131,23 +107,9 @@ export function ClashCoreViewer({ ref }: { ref?: Ref<DialogRef> }) {
             <Button
               variant="contained"
               size="small"
-              startIcon={<SwitchAccessShortcutRounded />}
-              loadingPosition="start"
-              loading={upgrading}
-              disabled={restarting || changingCore !== null}
-              sx={{ marginRight: '8px' }}
-              data-setting-target="core-upgrade"
-              onClick={onUpgrade}
-            >
-              {t('shared.actions.upgrade')}
-            </Button>
-            <Button
-              variant="contained"
-              size="small"
               startIcon={<RestartAltRounded />}
               loadingPosition="start"
               loading={restarting}
-              disabled={upgrading}
               data-setting-target="core-restart"
               onClick={onRestart}
             >
@@ -180,7 +142,7 @@ export function ClashCoreViewer({ ref }: { ref?: Ref<DialogRef> }) {
             key={each.core}
             selected={each.core === clash_core}
             onClick={() => onCoreChange(each.core)}
-            disabled={changingCore !== null || restarting || upgrading}
+            disabled={changingCore !== null || restarting}
           >
             <ListItemText primary={each.name} secondary={`/${each.core}`} />
             {changingCore === each.core ? (
