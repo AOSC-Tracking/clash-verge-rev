@@ -33,19 +33,3 @@ export const ThemeModeProvider = ({
 
 export const useThemeMode = () => use(ThemeModeContext)
 export const useSetThemeMode = () => use(SetThemeModeContext)
-
-const UpdateStateContext = createContext<boolean>(false)
-const SetUpdateStateContext =
-  createContext<Dispatch<SetStateAction<boolean>>>(noop)
-
-export const UpdateStateProvider = ({ children }: { children?: ReactNode }) => {
-  const [state, setState] = useState(false)
-  return createElement(
-    UpdateStateContext,
-    { value: state },
-    createElement(SetUpdateStateContext, { value: setState }, children),
-  )
-}
-
-export const useUpdateState = () => use(UpdateStateContext)
-export const useSetUpdateState = () => use(SetUpdateStateContext)

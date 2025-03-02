@@ -1,14 +1,6 @@
 use super::CmdResult;
-use crate::{
-    cmd::StringifyErr as _,
-    core::{
-        SilentUpdater,
-        updater::{DownloadEvent, InstallUpdateOutcome},
-    },
-    feat,
-    utils::dirs,
-};
-use tauri::{AppHandle, Manager as _, ipc::Channel};
+use crate::{cmd::StringifyErr as _, feat, utils::dirs};
+use tauri::{AppHandle, Manager as _};
 use tristr::alias::String;
 
 #[tauri::command]
@@ -56,27 +48,6 @@ pub async fn exit_app() {
 pub async fn restart_app() -> CmdResult<()> {
     feat::restart_app().await;
     Ok(())
-}
-
-#[tauri::command]
-#[specta::specta]
-pub async fn install_update(
-    app_handle: AppHandle,
-    version: std::string::String,
-    on_event: Channel<DownloadEvent>,
-) -> CmdResult<InstallUpdateOutcome> {
-    SilentUpdater::global()
-        .install_update(&app_handle, &version, |event| {
-            let _ = on_event.send(event);
-        })
-        .await
-        .stringify_err()
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn cancel_update_download() {
-    SilentUpdater::global().cancel_download();
 }
 
 #[tauri::command]

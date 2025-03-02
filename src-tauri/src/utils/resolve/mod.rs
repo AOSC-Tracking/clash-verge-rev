@@ -80,8 +80,6 @@ async fn resolve_setup() {
         init_core_manager().await;
     });
 
-    init_silent_updater();
-
     let _ = futures::join!(
         core_init,
         init_tray(),
@@ -151,21 +149,6 @@ async fn init_auto_lightweight_boot() {
 
 async fn init_auto_backup() {
     auto_backup::init().await;
-}
-
-fn init_silent_updater() {
-    use crate::core::SilentUpdater;
-    use crate::core::handle::Handle;
-
-    logging!(debug, Type::Setup, "Initializing silent updater...");
-
-    let app_handle = Handle::app_handle();
-    let app_handle = app_handle.clone();
-    tokio::spawn(async move {
-        SilentUpdater::global().start_background_check(app_handle).await;
-    });
-
-    logging!(info, Type::Setup, "Silent updater initialized");
 }
 
 // Upstream has no session-end signal support on Linux; see crates/clash-verge-signal.

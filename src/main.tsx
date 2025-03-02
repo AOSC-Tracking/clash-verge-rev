@@ -19,7 +19,7 @@ import {
   getPreloadConfig,
 } from './services/preload'
 import { swrConfig } from './services/query-client'
-import { ThemeModeProvider, UpdateStateProvider } from './services/states'
+import { ThemeModeProvider } from './services/states'
 import { AppStoreProvider } from './store/app-store'
 import { disableWebViewShortcuts } from './utils/disable-webview-shortcuts'
 
@@ -42,17 +42,15 @@ const initializeApp = (initialThemeMode: 'light' | 'dark') => {
     <React.StrictMode>
       <ThemeModeProvider initialState={initialThemeMode}>
         <AppStoreProvider>
-          <UpdateStateProvider>
-            <BaseErrorBoundary>
-              <SWRConfig value={swrConfig}>
-                <WindowProvider>
-                  <AppDataProvider>
-                    <RouterProvider router={router} />
-                  </AppDataProvider>
-                </WindowProvider>
-              </SWRConfig>
-            </BaseErrorBoundary>
-          </UpdateStateProvider>
+          <BaseErrorBoundary>
+            <SWRConfig value={swrConfig}>
+              <WindowProvider>
+                <AppDataProvider>
+                  <RouterProvider router={router} />
+                </AppDataProvider>
+              </WindowProvider>
+            </SWRConfig>
+          </BaseErrorBoundary>
         </AppStoreProvider>
       </ThemeModeProvider>
     </React.StrictMode>,

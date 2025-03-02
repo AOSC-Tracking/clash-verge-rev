@@ -6,10 +6,7 @@ use crate::{
         snapshot::{capture_config_files, restore_files},
     },
     core::auto_backup,
-    core::{
-        CoreManager, SilentUpdater, autostart, hotkey, lightweight, logger, manager::ConfigUpdateGuard, proxy_control,
-        tray,
-    },
+    core::{CoreManager, autostart, hotkey, lightweight, logger, manager::ConfigUpdateGuard, proxy_control, tray},
 };
 use anyhow::Result;
 use clash_verge_draft::DraftTransaction;
@@ -162,10 +159,7 @@ pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, e
     }
     transaction.commit();
     match patch {
-        Patch::Verge { patch, .. } => {
-            if patch.auto_check_update == Some(false) {
-                SilentUpdater::global().discard_pending().await;
-            }
+        Patch::Verge { .. } => {
             if effects.before_commit.contains(&Effect::ClashConfig) {
                 announce(Refresh::Clash);
             }
