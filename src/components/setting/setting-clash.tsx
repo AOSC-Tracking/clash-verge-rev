@@ -3,7 +3,7 @@ import { MenuItem, Select, TextField, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { updateGeo, type LogLevel } from 'tauri-plugin-mihomo-api'
+import type { LogLevel } from 'tauri-plugin-mihomo-api'
 
 import {
   BaseDialog,
@@ -77,17 +77,6 @@ const SettingClash = ({ onError }: Props) => {
 
   const onChangeData = (patch: Partial<IConfigData>) => {
     mutateClash((old) => ({ ...old!, ...patch }), false)
-  }
-  const onUpdateGeo = async () => {
-    try {
-      await mutate(() => updateGeo(), {
-        id: 'update-geo',
-        errorNotice: false,
-      })
-      showNotice.success('settings.feedback.notifications.clash.geoDataUpdated')
-    } catch (err: any) {
-      showNotice.error(err)
-    }
   }
 
   const handleDnsToggle = useLockFn(
@@ -358,12 +347,6 @@ const SettingClash = ({ onError }: Props) => {
           }
         />
       )}
-
-      <SettingItem
-        data-setting-target="settings.sections.clash.form.fields.updateGeoData"
-        onClick={onUpdateGeo}
-        label={t('settings.sections.clash.form.fields.updateGeoData')}
-      />
 
       <SettingItem
         data-setting-target="settings.sections.clash.form.fields.tunnels.title"
