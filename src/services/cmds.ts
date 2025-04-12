@@ -314,10 +314,6 @@ export async function openAppDir() {
   return commands.openAppDir().catch((err) => showNotice.error(err))
 }
 
-export async function openCoreDir() {
-  return commands.openCoreDir().catch((err) => showNotice.error(err))
-}
-
 export async function openLogsDir() {
   return commands.openLogsDir().catch((err) => showNotice.error(err))
 }
