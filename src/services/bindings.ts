@@ -18,20 +18,10 @@ export const commands = {
     __TAURI_INVOKE<number>('get_embedded_server_port'),
   openAppDir: () => __TAURI_INVOKE<null>('open_app_dir'),
   openLogsDir: () => __TAURI_INVOKE<null>('open_logs_dir'),
-  openCoreDir: () => __TAURI_INVOKE<null>('open_core_dir'),
   getNetworkInterfaces: () =>
     __TAURI_INVOKE<string[]>('get_network_interfaces'),
   getSystemHostname: () => __TAURI_INVOKE<string>('get_system_hostname'),
   restartApp: () => __TAURI_INVOKE<null>('restart_app'),
-  installUpdate: (
-    version: string,
-    onEvent: Channel<DownloadEvent_Deserialize>,
-  ) =>
-    __TAURI_INVOKE<InstallUpdateOutcome>('install_update', {
-      version,
-      onEvent,
-    }),
-  cancelUpdateDownload: () => __TAURI_INVOKE<void>('cancel_update_download'),
   restartCore: () => __TAURI_INVOKE<null>('restart_core'),
   /**  Replaces the managed core binary atomically instead of letting mihomo overwrite itself. */
   upgradeClashCore: (force: boolean) =>
@@ -259,52 +249,6 @@ export type DelayHistory = {
 export type DnsOverrideOutcome =
   | { status: 'applied' }
   | { status: 'confirmation_required'; source: string }
-
-/**
- *  Same wire shape as the updater plugin's JS `DownloadEvent`, plus `Installing` when the
- *  install starts.
- */
-export type DownloadEvent = DownloadEvent_Serialize | DownloadEvent_Deserialize
-
-/**
- *  Same wire shape as the updater plugin's JS `DownloadEvent`, plus `Installing` when the
- *  install starts.
- */
-export type DownloadEvent_Deserialize =
-  | {
-      event: 'Started'
-      data: {
-        contentLength?: number | null
-      }
-    }
-  | {
-      event: 'Progress'
-      data: {
-        chunkLength: number
-      }
-    }
-  | { event: 'Finished' }
-  | { event: 'Installing' }
-
-/**
- *  Same wire shape as the updater plugin's JS `DownloadEvent`, plus `Installing` when the
- *  install starts.
- */
-export type DownloadEvent_Serialize =
-  | {
-      event: 'Started'
-      data: {
-        contentLength: number | null
-      }
-    }
-  | {
-      event: 'Progress'
-      data: {
-        chunkLength: number
-      }
-    }
-  | { event: 'Finished' }
-  | { event: 'Installing' }
 
 /**  Operation associated with a pending failure. */
 export type FailedOperation =
@@ -564,8 +508,6 @@ export type IconInfo = {
   previous_t: string
   current_t: string
 }
-
-export type InstallUpdateOutcome = 'installed' | 'cancelled' | 'update_changed'
 
 export type InterfaceAddress =
   | ({ V4: IpAddress } & { V6?: never })

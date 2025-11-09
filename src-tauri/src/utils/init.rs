@@ -15,7 +15,6 @@ use crate::{
 use anyhow::{Context as _, Result};
 use chrono::{Local, TimeZone as _};
 use clash_verge_logging::Type;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
 use std::path::Path;
 use std::{path::PathBuf, str::FromStr as _};
 use tauri_plugin_shell::ShellExt as _;
@@ -507,6 +506,43 @@ pub async fn init_config() -> Result<()> {
 }
 
 /// Initializes application resources after Tauri setup.
+#[cfg(target_os = "linux")]
+pub async fn init_resources() -> Result<()> {
+    let app_dir = dirs::app_home_dir()?;
+    let package_dir = Path::new("/usr/share/mihomo-rules-dat");
+    for (source, destination) in [
+        ("country.mmdb", "Country.mmdb"),
+        ("GeoLite2-ASN.mmdb", "ASN.mmdb"),
+        ("geoip.dat", "geoip.dat"),
+        ("geosite.dat", "geosite.dat"),
+        ("geoip.metadb", "geoip.metadb"),
+    ] {
+        let source = package_dir.join(source);
+        let Ok(modified) = fs::metadata(&source).await.and_then(|metadata| metadata.modified()) else {
+            continue;
+        };
+        let target = app_dir.join(destination);
+        if fs::metadata(&target)
+            .await
+            .and_then(|metadata| metadata.modified())
+            .ok()
+            == Some(modified)
+        {
+            continue;
+        }
+        let temporary = target.with_extension(format!("tmp-{}", std::process::id()));
+        fs::copy(&source, &temporary).await?;
+        fs::File::open(&temporary)
+            .await?
+            .into_std()
+            .await
+            .set_modified(modified)?;
+        fs::rename(&temporary, &target).await?;
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
 pub async fn init_resources() -> Result<()> {
     let app_dir = dirs::app_home_dir()?;
     let res_dir = dirs::app_resources_dir()?;
@@ -635,7 +671,8 @@ pub async fn startup_script() -> Result<()> {
     Ok(())
 }
 
-async fn handle_copy(src: &PathBuf, dest: &PathBuf, file: &str) {
+#[cfg(not(target_os = "linux"))]
+async fn handle_copy(src: &Path, dest: &Path, file: &str) {
     match fs::copy(src, dest).await {
         Ok(_) => {
             logging!(debug, Type::Setup, "resources copied '{}'", file);

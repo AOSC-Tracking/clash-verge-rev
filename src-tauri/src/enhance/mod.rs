@@ -259,7 +259,7 @@ pub async fn render_runtime_config(
     );
     let dns_config = read_dns_settings(dns_override.enabled).await;
     let RenderedConfig {
-        config,
+        mut config,
         exists_keys,
         logs,
         discarded_keys,
@@ -270,6 +270,7 @@ pub async fn render_runtime_config(
         clash_verge_profile_script::execute,
     )
     .await;
+    config.insert("geo-auto-update".into(), false.into());
     notify_discarded_keys(discarded_keys);
 
     Ok((config, exists_keys, logs, dns_override))

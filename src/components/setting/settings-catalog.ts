@@ -372,10 +372,6 @@ const settingsCatalog: readonly SettingEntry[] = [
     'settings.sections.clash.form.fields.clashCore': 'clash core ',
   }),
   ...group(clashCore, {
-    'shared.actions.upgrade': {
-      id: 'core-upgrade',
-      aliases: 'core upgrade',
-    },
     'shared.actions.restart': {
       id: 'core-restart',
       aliases: 'core restart',
@@ -391,7 +387,6 @@ const settingsCatalog: readonly SettingEntry[] = [
       aliases: 'open uwp tool ',
       platforms: ['windows'],
     },
-    'settings.sections.clash.form.fields.updateGeoData': 'update geo data ',
     'settings.sections.clash.form.fields.tunnels.title': 'title ',
   }),
   ...group(tunnels, {
@@ -482,7 +477,6 @@ const settingsCatalog: readonly SettingEntry[] = [
       'auto close connections',
     'settings.modals.misc.fields.autoSwitchSelectorGroup':
       'auto switch select group',
-    'settings.modals.misc.fields.autoCheckUpdate': 'auto check update',
     'settings.modals.misc.fields.enableBuiltinEnhanced':
       'enable builtin enhanced',
     'settings.modals.misc.fields.proxyLayoutColumns': 'proxy layout columns',
@@ -584,9 +578,7 @@ const settingsCatalog: readonly SettingEntry[] = [
     'settings.components.verge.advanced.fields.runtimeConfig':
       'runtime config ',
     'settings.components.verge.advanced.fields.openConfDir': 'open conf dir ',
-    'settings.components.verge.advanced.fields.openCoreDir': 'open core dir ',
     'settings.components.verge.advanced.fields.openLogsDir': 'open logs dir ',
-    'settings.components.verge.advanced.fields.checkUpdates': 'check updates ',
     'settings.components.verge.advanced.fields.openDevTools': 'open dev tools ',
     'settings.components.verge.advanced.fields.liteModeSettings':
       'lite mode settings ',

@@ -7,7 +7,6 @@ use std::{
     sync::LazyLock,
     sync::atomic::{AtomicBool, Ordering},
 };
-use tauri::Manager as _;
 use tauri_plugin_shell::ShellExt as _;
 use tokio::fs;
 use tristr::alias::String;
@@ -28,17 +27,23 @@ async fn validation_fingerprint(yaml: &str) -> u64 {
     let mut hasher = DefaultHasher::new();
     yaml.hash(&mut hasher);
     core.as_str().hash(&mut hasher);
-    let binary = handle::Handle::app_handle()
-        .path()
-        .resolve_external_bin(core.as_str())
-        .into_iter();
+    #[cfg(target_os = "linux")]
+    let binary = Some(std::path::PathBuf::from(dirs::SYSTEM_MIHOMO));
+    #[cfg(not(target_os = "linux"))]
+    let binary = {
+        use tauri::Manager as _;
+        handle::Handle::app_handle()
+            .path()
+            .resolve_external_bin(core.as_str())
+            .ok()
+    };
     // The test run reads geo databases from the app dir; a geo update must revalidate.
     let geo = dirs::app_home_dir().into_iter().flat_map(|dir| {
         clash_verge_runtime_bundle::GEO_ASSETS
             .iter()
             .map(move |asset| dir.join(asset))
     });
-    for path in binary.chain(geo) {
+    for path in binary.into_iter().chain(geo) {
         match std::fs::metadata(&path) {
             Ok(meta) => {
                 meta.len().hash(&mut hasher);
@@ -307,7 +312,6 @@ impl CoreConfigValidator {
             return Self::validate_file_syntax_outcome(config_path).await;
         }
 
-        crate::core::service::sync_runtime_geo_by_service().await;
         let is_script = match Self::is_script_file(config_path).await {
             Ok(result) => result,
             Err(err) => {
@@ -348,7 +352,11 @@ impl CoreConfigValidator {
         let app_dir_str = dirs::path_to_str(&app_dir)?;
         logging!(info, Type::Validate, "验证目录: {}", app_dir_str);
 
-        let command = app_handle.shell().command(clash_core.as_str());
+        #[cfg(target_os = "linux")]
+        let binary = dirs::SYSTEM_MIHOMO;
+        #[cfg(not(target_os = "linux"))]
+        let binary = clash_core.as_str();
+        let command = app_handle.shell().command(binary);
         let command = command.args(["-t", "-d", app_dir_str, "-f", config_path]);
         let output = command.output().await.map_err(|error| {
             anyhow::anyhow!(
@@ -407,8 +415,6 @@ impl CoreConfigValidator {
         });
         logging!(info, Type::Validate, "生成临时配置文件用于验证");
 
-        // The test run reads the app dir, which never sees updates made by a service core.
-        crate::core::service::sync_runtime_geo_by_service().await;
         let fingerprint = validation_fingerprint(yaml).await;
         if *LAST_VALIDATED.lock() == Some(fingerprint) {
             logging!(info, Type::Validate, "配置与上次通过验证的字节一致，跳过内核检查");

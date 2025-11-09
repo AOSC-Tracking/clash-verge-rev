@@ -35,6 +35,9 @@ pub fn preinit_app_data_dir() -> Result<PathBuf> {
     app_home_dir()
 }
 
+#[cfg(target_os = "linux")]
+pub(crate) const SYSTEM_MIHOMO: &str = "/usr/bin/mihomo";
+
 pub fn app_resources_dir() -> Result<PathBuf> {
     let app_handle = handle::Handle::app_handle();
 

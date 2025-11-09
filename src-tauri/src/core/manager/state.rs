@@ -26,7 +26,9 @@ use tokio::task::{JoinError, JoinHandle};
 
 pub(super) fn explain_core_occupancy(error: anyhow::Error) -> anyhow::Error {
     let detail = error.to_string();
-    if detail.starts_with("process verge-mihomo") && detail.ends_with("; refusing a second core") {
+    if (detail.starts_with("process mihomo") || detail.starts_with("process verge-mihomo"))
+        && detail.ends_with("; refusing a second core")
+    {
         error.context(clash_verge_i18n::t!("core.alreadyRunning").into_owned())
     } else {
         error
@@ -223,7 +225,11 @@ impl CoreManager {
 
         #[cfg(unix)]
         let previous_mask = unsafe { tauri_plugin_clash_verge_sysinfo::libc::umask(0o077) };
-        let command = app_handle.shell().command(clash_core.as_str());
+        #[cfg(target_os = "linux")]
+        let binary = dirs::SYSTEM_MIHOMO;
+        #[cfg(not(target_os = "linux"))]
+        let binary = clash_core.as_str();
+        let command = app_handle.shell().command(binary);
         let command = command.args([
             "-d",
             dirs::path_to_str(&config_dir)?,
